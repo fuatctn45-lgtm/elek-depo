@@ -74,7 +74,7 @@ body{
   font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;
   -webkit-text-size-adjust:100%;
 }
-button,input,select,textarea,a{font:inherit;color:inherit;touch-action:pan-y}
+button,input,select,textarea,a{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;user-select:none;-webkit-user-select:none}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
@@ -1340,14 +1340,10 @@ function isLikelyPpeByName(x) {
   const hay = norm([x.name, x.category, x.type, x.shelf].join(' '));
   return /(^|_)(ISG|KKD)($|_)|ELDIVEN|GOZLUK|MASKE|BARET|KULAKLIK|KULAK_TIKAC|AYAKKAB|CIZME|YELEK|SIPERLIK|ONLUK|TULUM|EMNIYET_KEMER|TOZLUK/.test(hay);
 }
-function mergeBootStock(boot) {
-  const seen = new Set();
-  const out = [];
-  (boot?.stock || []).forEach(x => {
-    if (x && x.id && x.depot !== 'ISG' && !seen.has(x.id)) { seen.add(x.id); out.push(x); }
-  });
-  return out;
-}
+function lsGet(k, d = '') { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function ssGet(k, d = '') { try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch { return d; } }
+function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
 const num = v => new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(Number(v)||0);
 const uid = p => p + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
 const nowStr = () => new Date().toLocaleString('tr-TR');
@@ -1820,11 +1816,12 @@ const isStandalone = () =>
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const inIframe = () => { try { return window.self !== window.top; } catch { return true; } };
 
+const _savedDepotTarget = lsGet(DEPOT_TARGET_KEY, 'AUTO');
 const state = {
-  mode: localStorage.getItem('depo.mode') || 'demo',
-  directUrl: localStorage.getItem('depo.directUrl') || '',
-  mechDirectUrl: localStorage.getItem(MECH_URL_KEY) || '',
-  depotTarget: ['AUTO', 'ELEKTRIK', 'MEKANIK'].includes(localStorage.getItem(DEPOT_TARGET_KEY)) ? localStorage.getItem(DEPOT_TARGET_KEY) : 'AUTO',
+  mode: lsGet('depo.mode', 'demo') || 'demo',
+  directUrl: lsGet('depo.directUrl', ''),
+  mechDirectUrl: lsGet(MECH_URL_KEY, ''),
+  depotTarget: ['AUTO', 'ELEKTRIK', 'MEKANIK'].includes(_savedDepotTarget) ? _savedDepotTarget : 'AUTO',
   activeDepot: 'ELEKTRIK',
   depotSessions: { ELEKTRIK: '', MEKANIK: '' },
   depotUsers: { ELEKTRIK: null, MEKANIK: null },
@@ -1862,7 +1859,7 @@ const state = {
   prefs: loadPrefs(),
   history: loadHistory(),
   isInstalled: isStandalone(),
-  installDismissed: sessionStorage.getItem('depo.qr.installDismissed') === '1',
+  installDismissed: ssGet('depo.qr.installDismissed', '') === '1',
   online: typeof navigator !== 'undefined' ? navigator.onLine : true
 };
 
@@ -1875,7 +1872,6 @@ let nativeDetector = null;
 let lastScanAt = 0;
 let camStartSeq = 0;
 let pinStepAt = 0;
-let authBootstrapUnsupported = false;
 
 if ('BarcodeDetector' in window) {
   try {
@@ -1910,7 +1906,9 @@ if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
     const s = r.active?.scriptURL || r.waiting?.scriptURL || r.installing?.scriptURL || '';
     if (/\/qr-sw\.js/i.test(s)) r.unregister();
   })).catch(() => {});
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
+    try { reg.update(); } catch {}
+  }).catch(() => {});
 }
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -2317,7 +2315,8 @@ function stopCamera() {
 
 function scheduleScanLoop(video, seq) {
   const canvas = $('#decodeCanvas');
-  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  const ctx = canvas ? canvas.getContext('2d', {willReadFrequently: true}) : null;
+  if (!ctx) return;
 
   let scanFrame = 0;
   let nativeErrCount = 0;
@@ -2413,7 +2412,10 @@ async function startCamera(silent = false) {
     for (const c of tries) {
       if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') return;
       try { acquiredStream = await navigator.mediaDevices.getUserMedia(c); break; }
-      catch (e) { lastErr = e; }
+      catch (e) {
+        lastErr = e;
+        if (e?.name === 'NotAllowedError' || e?.name === 'PermissionDeniedError' || e?.name === 'SecurityError') break;
+      }
     }
     if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') {
       if (acquiredStream) acquiredStream.getTracks().forEach(t => t.stop());
@@ -2422,14 +2424,16 @@ async function startCamera(silent = false) {
     if (!acquiredStream) throw lastErr || new Error('Kamera açılamadı');
     cameraStream = acquiredStream;
 
-    const track = cameraStream.getVideoTracks()[0];
-    if (track && typeof track.getCapabilities === 'function') {
-      const caps = track.getCapabilities();
-      state.torchSupported = !!caps.torch;
-      if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
-        track.applyConstraints({advanced: [{focusMode: 'continuous'}]}).catch(() => {});
+    try {
+      const track = cameraStream.getVideoTracks()[0];
+      if (track && typeof track.getCapabilities === 'function') {
+        const caps = track.getCapabilities();
+        state.torchSupported = !!(caps && caps.torch);
+        if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+          Promise.resolve(track.applyConstraints({advanced: [{focusMode: 'continuous'}]})).catch(() => {});
+        }
       }
-    }
+    } catch {}
     state.camActive = true;
     renderCamStage();
 
@@ -2468,11 +2472,62 @@ async function startCamera(silent = false) {
     }
     if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') return;
     stopCamera();
-    state.camError = err?.name === 'NotAllowedError'
-      ? 'Kamera izni verilmedi. Tarayıcı ayarlarından kamera iznini açıp "Kamerayı Başlat" butonuna dokunun.'
-      : 'Canlı kamera başlatılamadı. Kamera iznini kontrol edip "Kamerayı Başlat" butonuna dokunun.';
+    state.camError = (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError')
+      ? 'Kamera izni verilmedi. Tarayıcı ayarlarından kamera iznini açıp "Kamerayı Başlat" butonuna dokunun ya da aşağıdan Fotoğraftan QR Oku kullanın.'
+      : 'Canlı kamera başlatılamadı. "Kamerayı Başlat" veya "Fotoğraftan QR Oku" butonunu kullanabilirsiniz.';
     renderCamStage();
-    if (!silent) toast('Kamera başlatılamadı; izinleri kontrol edin.', 'warn');
+    if (!silent) toast('Kamera başlatılamadı; izinleri kontrol edin veya fotoğraftan QR okutun.', 'warn');
+  }
+}
+
+async function decodeQrPhotoFile(file) {
+  if (!file) return;
+  try {
+    const img = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = r.result;
+      };
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+    const maxDim = 1400;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = $('#decodeCanvas') || document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', {willReadFrequently: true});
+    if (!ctx) throw new Error('Canvas kullanılamıyor');
+    ctx.drawImage(img, 0, 0, w, h);
+    let raw = '';
+    if (nativeDetector) {
+      try {
+        const codes = await nativeDetector.detect(canvas);
+        if (codes && codes[0]?.rawValue) raw = codes[0].rawValue;
+      } catch {}
+    }
+    if (!raw && typeof window.jsQR === 'function') {
+      const data = ctx.getImageData(0, 0, w, h);
+      const qr = window.jsQR(data.data, w, h, {inversionAttempts: 'attemptBoth'});
+      if (qr && qr.data) raw = qr.data;
+    }
+    if (raw) {
+      const code = extractCodeFromQr(raw);
+      if (code) {
+        vibrate(70);
+        beepScan();
+        selectQrCode(code);
+        return;
+      }
+    }
+    toast('Fotoğrafta okunabilir QR kod bulunamadı. Etikete daha yakından ve net çekin.', 'warn');
+  } catch {
+    toast('Fotoğraf okunamadı. Lütfen tekrar deneyin.', 'err');
   }
 }
 
@@ -2842,7 +2897,7 @@ function renderClosed() {
         <p>Kamera ve operatör oturumu güvenli şekilde sonlandırıldı.</p>
         <div class="btn-stack" style="margin-top:16px">
           <button class="btn primary wide" type="button" data-action="reset-scan">${ic('scan','ic-sm')} QR Okuyucuyu Tekrar Aç</button>
-          <a class="btn ghost wide" href="../index.html" target="_blank" rel="noopener">${ic('arrow','ic-sm')} Ana Depo Paneli</a>
+          <a class="btn ghost wide" href="../index.html">${ic('arrow','ic-sm')} Ana Depo Paneli</a>
         </div>
       </div>
     </div>
@@ -2874,8 +2929,12 @@ function renderCamStage() {
         <p>${esc(state.camError || (state.camStoppedByUser ? 'QR kod okutmak için tekrar kamerayı başlatabilirsiniz.' : (dualConfigured ? 'Arka kamera ile elektrik veya mekanik raf QR kodunu okutun.' : 'Arka kamera ile depo raf etiketi QR kodunu okutun.')))}</p>
         <div class="btn-stack" style="width:100%">
           <button class="btn primary wide" type="button" data-action="start-cam">${ic('scan','ic-sm')} Kamerayı Başlat</button>
+          <label class="btn ghost wide" for="qrPhotoInput" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#FEFCE8">${ic('camera','ic-sm')} Fotoğraftan QR Oku</label>
+          <input id="qrPhotoInput" type="file" accept="image/*" capture="environment" hidden>
         </div>
       </div>`;
+    const pInp = $('#qrPhotoInput');
+    if (pInp) pInp.addEventListener('change', ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) decodeQrPhotoFile(f); });
   }
 }
 
@@ -5232,14 +5291,14 @@ document.addEventListener('click', async e => {
     state.mechDirectUrl = mechUrl;
     authBootstrapUnsupportedMap.ELEKTRIK = false;
     authBootstrapUnsupportedMap.MEKANIK = false;
-    localStorage.setItem('depo.mode', mode);
-    localStorage.setItem('depo.directUrl', url);
-    localStorage.setItem(MECH_URL_KEY, mechUrl);
+    lsSet('depo.mode', mode);
+    lsSet('depo.directUrl', url);
+    lsSet(MECH_URL_KEY, mechUrl);
     if (mode !== 'demo') {
       const availNow = configuredDepots();
       if (state.depotTarget !== 'AUTO' && !availNow.includes(state.depotTarget)) {
         state.depotTarget = 'AUTO';
-        localStorage.setItem(DEPOT_TARGET_KEY, 'AUTO');
+        lsSet(DEPOT_TARGET_KEY, 'AUTO');
       }
     }
     updateConnBadge();
@@ -5497,11 +5556,18 @@ window.addEventListener('pagehide', () => {
   stopCamera();
 });
 
-warmupGas();
-if (autoConfiguredNow) toast('Canlı depo bağlantısı otomatik kuruldu. Üstten "Kur" diyerek ana ekrana ekleyin.');
-const restored = !state.scannedQr && restoreActiveQrSession();
-if (!restored && state.scannedQr) state.step = 'pin';
-render();
+try {
+  warmupGas();
+  if (autoConfiguredNow) toast('Canlı depo bağlantısı otomatik kuruldu. Üstten "Kur" diyerek ana ekrana ekleyin.');
+  const restored = !state.scannedQr && restoreActiveQrSession();
+  if (!restored && state.scannedQr) state.step = 'pin';
+  render();
+} catch (bootErr) {
+  const root = $('#view');
+  if (root) {
+    root.innerHTML = `<section class="card"><div class="card-body"><div class="empty-box" style="padding:24px 12px"><b>QR Terminali Başlatılamadı</b><p>${esc(bootErr?.message || 'Tarayıcı önbelleği yenilenmesi gerekiyor.')}</p><div class="btn-stack" style="margin-top:14px"><button class="btn primary wide" type="button" onclick="location.reload()">Yeniden Dene</button><a class="btn ghost wide" href="../index.html">Ana Depo Paneli</a></div></div></div></section>`;
+  }
+}
 })();
 </script>
 </body>

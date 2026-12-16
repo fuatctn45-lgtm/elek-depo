@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'operator-qr-cache-';
-const CACHE_NAME = 'operator-qr-cache-v3';
+const CACHE_NAME = 'operator-qr-cache-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,13 @@ const CORE_ASSETS = [
   './qr-icon-maskable-512.png',
   './qr-apple-touch-icon.png'
 ];
+
+function fetchWithTimeout(req, ms = 4000) {
+  if (typeof AbortController === 'undefined') return fetch(req);
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -68,15 +75,20 @@ self.addEventListener('fetch', event => {
   // Only handle same-origin requests strictly inside the /qr/ scope
   const scopeUrl = new URL('./', self.registration.scope);
   if (url.origin === self.location.origin && url.pathname.startsWith(scopeUrl.pathname)) {
+    const isNav = req.mode === 'navigate';
     event.respondWith(
-      fetch(req).then(res => {
+      (isNav ? fetchWithTimeout(req, 4000) : fetch(req)).then(res => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          caches.open(CACHE_NAME).then(c => c.put(isNav ? './index.html' : req, copy));
+          return res;
+        }
+        if (isNav) {
+          return caches.match('./index.html').then(cached => cached || res);
         }
         return res;
       }).catch(() =>
-        caches.match(req).then(cached => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+        caches.match(req, { ignoreSearch: true }).then(cached => cached || (isNav ? caches.match('./index.html') : undefined))
       )
     );
   }
