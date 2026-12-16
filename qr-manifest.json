@@ -1,31 +1,31 @@
 {
-  "id": "./qr/",
-  "name": "Operatör QR Okuyucu",
+  "id": "./qr/index.html?app=elkdepo-qr",
+  "name": "Operatör QR (Elektrik & Mekanik)",
   "short_name": "Operatör QR",
-  "description": "Operatörler için Android ve iOS uyumlu bağımsız QR malzeme çıkışı ve satın alma sipariş uygulaması.",
+  "description": "Operatörler için Android ve iOS uyumlu bağımsız çift depo QR malzeme çıkışı ve sipariş uygulaması.",
   "lang": "tr",
-  "start_url": "./qr/index.html",
+  "start_url": "./qr/index.html?source=pwa-qr",
   "scope": "./qr/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0F172A",
-  "background_color": "#0F172A",
+  "theme_color": "#16140D",
+  "background_color": "#16140D",
   "categories": ["business", "productivity", "utilities"],
   "icons": [
     {
-      "src": "./qr/qr-icon-192.png",
+      "src": "./qr/qr-icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./qr/qr-icon-512.png",
+      "src": "./qr/qr-icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./qr/qr-icon-maskable-512.png",
+      "src": "./qr/qr-icon-maskable-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,14 +1,14 @@
-const CACHE_PREFIX = 'operator-qr-cache-';
-const CACHE_NAME = 'operator-qr-cache-v4';
+const CACHE_PREFIX = 'elkdepo-qr-cache-';
+const CACHE_NAME = 'elkdepo-qr-cache-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './qr-icon.svg',
-  './qr-icon-192.png',
-  './qr-icon-512.png',
-  './qr-icon-maskable-512.png',
-  './qr-apple-touch-icon.png'
+  './manifest.json?v=2',
+  './qr-icon.svg?v=2',
+  './qr-icon-192.png?v=2',
+  './qr-icon-512.png?v=2',
+  './qr-icon-maskable-512.png?v=2',
+  './qr-apple-touch-icon.png?v=2'
 ];
 
 function fetchWithTimeout(req, ms = 4000) {

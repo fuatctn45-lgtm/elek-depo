@@ -14,17 +14,17 @@
 <meta property="og:title" content="Elektrik Depo 2027 · V8.7">
 <meta property="og:description" content="Elektrik deposu için rol bazlı QR stok yönetimi">
 <title>Elektrik Depo 2027 · V8.7</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png?v=2">
+<link rel="icon" type="image/svg+xml" href="./icon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.min.js';document.head.appendChild(s);"></script>
-<script>(function(){try{if(localStorage.getItem('depo.theme')==='night'){document.documentElement.dataset.theme='night';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#090805');}}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('elkdepo.theme')==='night'){document.documentElement.dataset.theme='night';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#090805');}}catch(e){}})();</script>
 <style>
 :root{
   --orange:#ca8a04;--orange-hover:#a16207;--orange2:#eab308;--orange-soft:#fef9c3;--orange-border:#fde047;
@@ -5024,21 +5024,21 @@ function sanitizeLabelCfg(c={}){
  });
  return{w:Math.max(25,Math.min(210,Math.round(Number(c.w)||70))),h:Math.max(15,Math.min(297,Math.round(Number(c.h)||40))),copies:Math.max(1,Math.min(50,Math.round(Number(c.copies)||1))),mode:c.mode==='a4'?'a4':'thermal',showQr,textPos:pos,textAlign:align,fontPt:fp>=5&&fp<=48?+(Math.round(fp*2)/2):0,showName:c.showName!==false,showId:c.showId!==false,showCode:c.showCode!==false,showShelf:c.showShelf!==false,showMachine:!!c.showMachine,showCategory:!!c.showCategory,customText:String(c.customText||'').slice(0,40),fieldStyles};
 }
-function loadLabelCfg(){try{return sanitizeLabelCfg(JSON.parse(localStorage.getItem('depo.labelCfg')||'{}'));}catch{return sanitizeLabelCfg();}}
-function saveLabelCfg(cfg){state.labelCfg=sanitizeLabelCfg(cfg);try{localStorage.setItem('depo.labelCfg',JSON.stringify(state.labelCfg));}catch{}}
-function loadOrderDefaults(){try{return Object.assign({docCode:'IZM_350600_LJT_001',department:'',costCenter:'',deliveryPlace:'',paymentTerm:'Peşin / Cash',paymentMaturity:'',transport:'',managerName:'FUAT ÇETİN',approval1Name:'İbrahim Özdemir',approval2Name:'Yüksel Kurun',approval3Name:'İbrahim Özdemir'},JSON.parse(localStorage.getItem('depo.orderDefaults')||'{}'));}catch{return{docCode:'IZM_350600_LJT_001',department:'',costCenter:'',deliveryPlace:'',paymentTerm:'Peşin / Cash',paymentMaturity:'',transport:'',managerName:'FUAT ÇETİN',approval1Name:'İbrahim Özdemir',approval2Name:'Yüksel Kurun',approval3Name:'İbrahim Özdemir'};}}
-function saveOrderDefaults(d){try{localStorage.setItem('depo.orderDefaults',JSON.stringify(d));}catch{}}
+function loadLabelCfg(){try{return sanitizeLabelCfg(JSON.parse(localStorage.getItem('elkdepo.labelCfg')||'{}'));}catch{return sanitizeLabelCfg();}}
+function saveLabelCfg(cfg){state.labelCfg=sanitizeLabelCfg(cfg);try{localStorage.setItem('elkdepo.labelCfg',JSON.stringify(state.labelCfg));}catch{}}
+function loadOrderDefaults(){try{return Object.assign({docCode:'IZM_350600_LJT_001',department:'',costCenter:'',deliveryPlace:'',paymentTerm:'Peşin / Cash',paymentMaturity:'',transport:'',managerName:'FUAT ÇETİN',approval1Name:'İbrahim Özdemir',approval2Name:'Yüksel Kurun',approval3Name:'İbrahim Özdemir'},JSON.parse(localStorage.getItem('elkdepo.orderDefaults')||'{}'));}catch{return{docCode:'IZM_350600_LJT_001',department:'',costCenter:'',deliveryPlace:'',paymentTerm:'Peşin / Cash',paymentMaturity:'',transport:'',managerName:'FUAT ÇETİN',approval1Name:'İbrahim Özdemir',approval2Name:'Yüksel Kurun',approval3Name:'İbrahim Özdemir'};}}
+function saveOrderDefaults(d){try{localStorage.setItem('elkdepo.orderDefaults',JSON.stringify(d));}catch{}}
 const PRESET_ORDER_EMAILS=['akgbkm@outlook.com','fuat.cetin@akg-turkey.com','aykut.oz@akg-turkey.com'];
-function loadOrderEmailDefaults(){try{const raw=localStorage.getItem('depo.orderEmailDefaults');if(raw===null)return{to:PRESET_ORDER_EMAILS.join(', '),cc:''};return Object.assign({to:'',cc:''},JSON.parse(raw||'{}'));}catch{return{to:PRESET_ORDER_EMAILS.join(', '),cc:''};}}
-function saveOrderEmailDefaults(d){try{localStorage.setItem('depo.orderEmailDefaults',JSON.stringify({to:String(d.to||'').trim(),cc:String(d.cc||'').trim()}));}catch{}}
-function loadLocalOrders(){try{const arr=JSON.parse(localStorage.getItem('depo.localOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
-function saveLocalOrders(list){try{localStorage.setItem('depo.localOrders',JSON.stringify(list||[]));}catch{}}
-function loadOrderStatusOverrides(){try{const o=JSON.parse(localStorage.getItem('depo.orderStatusOverrides')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
-function saveOrderStatusOverride(formNo,status){const k=norm(formNo);if(!k||!status)return;const map=loadOrderStatusOverrides();map[k]={status:String(status),ts:Date.now()};try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(map));}catch{}}
-function clearOrderStatusOverride(formNo){const k=norm(formNo);if(!k)return;const map=loadOrderStatusOverrides();if(k in map){delete map[k];try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(map));}catch{}}}
-function loadDeletedOrders(){try{const arr=JSON.parse(localStorage.getItem('depo.deletedOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
-function markOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders();if(!arr.includes(k)){arr.push(k);try{localStorage.setItem('depo.deletedOrders',JSON.stringify(arr.slice(-200)));}catch{}}}
-function unmarkOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders().filter(x=>x!==k);try{localStorage.setItem('depo.deletedOrders',JSON.stringify(arr));}catch{}}
+function loadOrderEmailDefaults(){try{const raw=localStorage.getItem('elkdepo.orderEmailDefaults');if(raw===null)return{to:PRESET_ORDER_EMAILS.join(', '),cc:''};return Object.assign({to:'',cc:''},JSON.parse(raw||'{}'));}catch{return{to:PRESET_ORDER_EMAILS.join(', '),cc:''};}}
+function saveOrderEmailDefaults(d){try{localStorage.setItem('elkdepo.orderEmailDefaults',JSON.stringify({to:String(d.to||'').trim(),cc:String(d.cc||'').trim()}));}catch{}}
+function loadLocalOrders(){try{const arr=JSON.parse(localStorage.getItem('elkdepo.localOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
+function saveLocalOrders(list){try{localStorage.setItem('elkdepo.localOrders',JSON.stringify(list||[]));}catch{}}
+function loadOrderStatusOverrides(){try{const o=JSON.parse(localStorage.getItem('elkdepo.orderStatusOverrides')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
+function saveOrderStatusOverride(formNo,status){const k=norm(formNo);if(!k||!status)return;const map=loadOrderStatusOverrides();map[k]={status:String(status),ts:Date.now()};try{localStorage.setItem('elkdepo.orderStatusOverrides',JSON.stringify(map));}catch{}}
+function clearOrderStatusOverride(formNo){const k=norm(formNo);if(!k)return;const map=loadOrderStatusOverrides();if(k in map){delete map[k];try{localStorage.setItem('elkdepo.orderStatusOverrides',JSON.stringify(map));}catch{}}}
+function loadDeletedOrders(){try{const arr=JSON.parse(localStorage.getItem('elkdepo.deletedOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
+function markOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders();if(!arr.includes(k)){arr.push(k);try{localStorage.setItem('elkdepo.deletedOrders',JSON.stringify(arr.slice(-200)));}catch{}}}
+function unmarkOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders().filter(x=>x!==k);try{localStorage.setItem('elkdepo.deletedOrders',JSON.stringify(arr));}catch{}}
 function mergeOrdersWithLocal(serverOrders,fromServer=false){
  const deletedList=loadDeletedOrders();
  const deletedSet=new Set(deletedList);
@@ -5061,9 +5061,9 @@ function mergeOrdersWithLocal(serverOrders,fromServer=false){
  });
  if(fromServer&&deletedList.length){
   const pruned=deletedList.filter(k=>serverKeys.has(k));
-  if(pruned.length!==deletedList.length){try{localStorage.setItem('depo.deletedOrders',JSON.stringify(pruned));}catch{}}
+  if(pruned.length!==deletedList.length){try{localStorage.setItem('elkdepo.deletedOrders',JSON.stringify(pruned));}catch{}}
  }
- if(overridesDirty){try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(overrides));}catch{}}
+ if(overridesDirty){try{localStorage.setItem('elkdepo.orderStatusOverrides',JSON.stringify(overrides));}catch{}}
  loadLocalOrders().forEach(raw=>{
   if(!raw||!raw.formNo)return;
   const k=norm(raw.formNo);
@@ -5075,8 +5075,8 @@ function mergeOrdersWithLocal(serverOrders,fromServer=false){
  const filtered=state.user?.role==='OP'?list.filter(x=>norm(x.requestedBy)===norm(state.user.name)):list;
  return filtered.sort((a,b)=>+new Date(b.createdAt||0)-+new Date(a.createdAt||0));
 }
-function loadLocalOpCabinet(){try{const o=JSON.parse(localStorage.getItem('depo.localOpCabinet')||'null');return o&&typeof o==='object'?{items:Array.isArray(o.items)?o.items:undefined,configured:!!o.configured,explicitEmpty:!!o.explicitEmpty,mins:o.mins||{},byOperator:(o.byOperator&&typeof o.byOperator==='object')?o.byOperator:{},hiddenOperators:Array.isArray(o.hiddenOperators)?o.hiddenOperators:[],customOperators:Array.isArray(o.customOperators)?o.customOperators:[],stock:Array.isArray(o.stock)?o.stock:[],history:Array.isArray(o.history)?o.history:[]}:null;}catch{return null;}}
-function saveLocalOpCabinet(data){try{localStorage.setItem('depo.localOpCabinet',JSON.stringify({items:Array.isArray(data?.items)?data.items:undefined,configured:!!data?.configured,explicitEmpty:!!data?.explicitEmpty,mins:data?.mins||{},byOperator:(data?.byOperator&&typeof data.byOperator==='object')?data.byOperator:{},hiddenOperators:Array.isArray(data?.hiddenOperators)?data.hiddenOperators:[],customOperators:Array.isArray(data?.customOperators)?data.customOperators:[],stock:data?.stock||[],history:(data?.history||[]).slice(0,250)}));}catch{}}
+function loadLocalOpCabinet(){try{const o=JSON.parse(localStorage.getItem('elkdepo.localOpCabinet')||'null');return o&&typeof o==='object'?{items:Array.isArray(o.items)?o.items:undefined,configured:!!o.configured,explicitEmpty:!!o.explicitEmpty,mins:o.mins||{},byOperator:(o.byOperator&&typeof o.byOperator==='object')?o.byOperator:{},hiddenOperators:Array.isArray(o.hiddenOperators)?o.hiddenOperators:[],customOperators:Array.isArray(o.customOperators)?o.customOperators:[],stock:Array.isArray(o.stock)?o.stock:[],history:Array.isArray(o.history)?o.history:[]}:null;}catch{return null;}}
+function saveLocalOpCabinet(data){try{localStorage.setItem('elkdepo.localOpCabinet',JSON.stringify({items:Array.isArray(data?.items)?data.items:undefined,configured:!!data?.configured,explicitEmpty:!!data?.explicitEmpty,mins:data?.mins||{},byOperator:(data?.byOperator&&typeof data.byOperator==='object')?data.byOperator:{},hiddenOperators:Array.isArray(data?.hiddenOperators)?data.hiddenOperators:[],customOperators:Array.isArray(data?.customOperators)?data.customOperators:[],stock:data?.stock||[],history:(data?.history||[]).slice(0,250)}));}catch{}}
 function mergeOpCabinetWithLocal(serverData){
  const loc=loadLocalOpCabinet();
  if(serverData){
@@ -5093,7 +5093,7 @@ function mergeOpCabinetWithLocal(serverData){
  }
  return loc||serverData||{mins:{},byOperator:{},hiddenOperators:[],customOperators:[],stock:[],history:[]};
 }
-const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',opCabinetView:localStorage.getItem('depo.opcab.view')||'diagram',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,analysisTab:'items',anaFilter:{range:'year',depot:'Tümü',sort:'frequency'},opKkdData:null,opKkdFilter:{range:'week',start:'',end:'',source:'ALL',status:'ALL',query:'',sort:'totalDesc',thresholdPct:150},ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),labelFilter:{mechQuery:'',mechMachine:'',mechShelf:'',mechCategory:'',mechStatus:'TUMU',isgQuery:'',isgShelf:'',isgStatus:'TUMU'},mechLabelSelected:[],isgLabelSelected:[],pendingQr:new URLSearchParams(location.search).get('qr')||''};
+const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('elkdepo.mode')||'demo',directUrl:localStorage.getItem('elkdepo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',opCabinetView:localStorage.getItem('elkdepo.opcab.view')||'diagram',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,analysisTab:'items',anaFilter:{range:'year',depot:'Tümü',sort:'frequency'},opKkdData:null,opKkdFilter:{range:'week',start:'',end:'',source:'ALL',status:'ALL',query:'',sort:'totalDesc',thresholdPct:150},ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),labelFilter:{mechQuery:'',mechMachine:'',mechShelf:'',mechCategory:'',mechStatus:'TUMU',isgQuery:'',isgShelf:'',isgStatus:'TUMU'},mechLabelSelected:[],isgLabelSelected:[],pendingQr:new URLSearchParams(location.search).get('qr')||''};
 
 const inFlightReads=new Map();
 async function api(action,payload={},sessionOverride=null){
@@ -5274,7 +5274,7 @@ function hasGasAtLeast(ver,minVer){
  if(s===ms&&minVer==='V8.7-KKD')return v==='V8.7-KKD';
  return s>=ms&&ms>80700;
 }
-function bootCacheKey(role){return`depo.bootCache.${state.mode}.${normRole(role)||''}`;}
+function bootCacheKey(role){return`elkdepo.bootCache.${state.mode}.${normRole(role)||''}`;}
 function loadBootCache(role){
  if(state.mode==='demo')return null;
  try{
@@ -6060,7 +6060,7 @@ function qrAppUrl(mechOverride){
    :location.href;
   const u=new URL('./qr/index.html',baseHref);
   let mechSaved='';
-  try{mechSaved=localStorage.getItem('depo.mechDirectUrl')||'';}catch{}
+  try{mechSaved=localStorage.getItem('elkdepo.mechDirectUrl')||'';}catch{}
   const mechUrl=String(mechOverride!==undefined?mechOverride:mechSaved).trim();
   if(state.mode==='direct'&&state.directUrl){
    u.searchParams.set('mode','direct');
@@ -6089,7 +6089,9 @@ if('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)){
   swReloading=true;
   location.reload();
  });
+ const appScope=new URL('./',location.href).href;
  navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>{
+  if(!r.scope||!r.scope.startsWith(appScope))return;
   const s=r.active?.scriptURL||r.waiting?.scriptURL||r.installing?.scriptURL||'';
   if(/dev-sw\.js|\/qr-sw\.js/i.test(s)){r.unregister();return;}
   try{r.update();}catch{}
@@ -6111,14 +6113,14 @@ async function installDepotPwa(){
  modal('Elektrik Depo Uygulamasını Kur',`<div class="notice" style="background:var(--akg-blue-soft);border-color:var(--akg-blue-border);color:var(--akg-navy);margin-bottom:12px"><b>Sarı simgeli Elektrik Depo</b> uygulaması, <b>Operatör QR</b>’dan tamamen bağımsız kurulur ve iki uygulama birbirine karışmaz.</div><div class="pwa-steps-grid"><div class="pwa-step-card ${!ios?'active':''}"><h4>Android / Windows (Chrome · Edge)</h4><ol><li>Bu sayfayı (<b>Elektrik Depo</b>) Chrome veya Edge tarayıcısında açın.</li><li>Sağ üstteki <b>⋮ Menü → Uygulamayı yükle / Ana ekrana ekle</b> seçeneğine dokunun.</li><li>Ana ekranda <b>Elektrik Depo</b> uygulaması oluşur.</li></ol></div><div class="pwa-step-card ${ios?'active':''}"><h4>iPhone / iPad (Safari)</h4><ol><li>Bu sayfayı <b>Safari</b>’de açın ve alt çubuktaki <b>Paylaş (↑)</b> simgesine dokunun.</li><li><b>Ana Ekrana Ekle → Ekle</b> seçin.</li><li>Ana ekranda <b>Elektrik Depo</b> uygulaması oluşur.</li></ol></div></div>`,`<button class="btn primary" data-close>Anladım</button>`);
 }
 function installAppModal(){
- let mechSaved='';try{mechSaved=localStorage.getItem('depo.mechDirectUrl')||'';}catch{}
+ let mechSaved='';try{mechSaved=localStorage.getItem('elkdepo.mechDirectUrl')||'';}catch{}
  const url=qrAppUrl(mechSaved), ios=isIosDevice(), isMobile=(window.innerWidth<=900||window.matchMedia?.('(pointer:coarse)').matches||'ontouchstart' in window), openTarget=isMobile?'':' target="_blank" rel="noopener"', isLive=(state.mode==='direct'&&!!state.directUrl)||state.mode==='proxy', depotInstalled=isPwaStandalone();
  modal('Uygulama Kurulumu (Depo ve Operatör QR Ayrı)',`<div class="pwa-hero-box depot"><div><b>1. Elektrik Depo Paneli</b><p>Depocu ve yöneticiler içindir. Operatör QR’dan tamamen bağımsız ayrı uygulama olarak kurulur.</p></div>${depotInstalled?`<span class="badge success">Bu Cihazda Kurulu ✓</span>`:`<button type="button" class="btn primary" data-action="install-depot-pwa" data-depot-install-btn>${ic('phone','ic-sm')} Depo’yu Kur</button>`}</div><div class="pwa-hero-box"><div><b>2. Tek Operatör QR Okuyucu (Elektrik + Mekanik)</b><p>Operatörler tek <span class="mono">/qr/</span> uygulaması ile hem Elektrik hem Mekanik depo QR’larını otomatik okutup düşebilir.</p></div><a class="btn primary" id="qrAppOpenHero" href="${esc(url)}"${openTarget}>${ic('qr','ic-sm')} Operatör QR’ı Aç</a></div>${isLive?`<div class="notice" style="background:var(--green-soft);border-color:var(--green-border);color:var(--green);margin-bottom:12px"><b>✓ Canlı Elektrik Depo bağlantısı QR linkine eklendi.</b> Mekanik Depo <span class="mono">/exec</span> linkini de aşağıya yapıştırırsanız tek linkle iki depo birden kurulur.</div>`:`<div class="notice" style="margin-bottom:12px"><b>Demo modundasınız.</b> Canlı tablonuza bağlı operatör linki için önce Bağlantı Ayarı’ndan Google Apps Script adresinizi kaydedin.</div>`}<div class="field" style="margin-bottom:10px"><span>Mekanik Depo Apps Script /exec Adresi (İsteğe Bağlı — Çift Depo QR)</span><input id="qrMechUrlInput" value="${esc(mechSaved)}" placeholder="https://script.google.com/macros/s/.../exec (Mekanik Depo)"><small style="color:var(--muted)">Mekanik Depo’nun /exec linkini girerseniz aşağıdaki paylaşım linkine otomatik eklenir.</small></div><div class="field"><span>Operatör telefonuna göndereceğiniz kurulum linki</span><div class="pwa-url-row"><input id="qrAppUrlInput" value="${esc(url)}" readonly><button type="button" class="btn ghost sm" data-action="copy-qr-url">${ic('copy','ic-sm')} Kopyala</button><button type="button" class="btn primary sm" data-action="share-qr-url">Paylaş</button></div></div><div class="pwa-steps-grid"><div class="pwa-step-card ${!ios?'active':''}"><h4>Android (Chrome)</h4><ol><li>Önce eski kurulu simgeler varsa telefondan kaldırın.</li><li><b>Depo</b> için bu sayfadan <b>Depo’yu Kur</b>’a; <b>QR</b> için yukarıdaki <b>Operatör QR’ı Aç</b> linkinden <b>Kur</b> butonuna basın.</li><li>Operatör tek QR uygulaması üzerinden hem Elektrik hem Mekanik raflarını okutabilir.</li></ol></div><div class="pwa-step-card ${ios?'active':''}"><h4>iPhone / iPad (Safari)</h4><ol><li>Her uygulama kendi adresinde (<b>Depo</b> veya <b>Operatör QR</b>) Safari’de açılır.</li><li>Alt çubuktaki <b>Paylaş (↑) → Ana Ekrana Ekle</b> adımıyla ayrı ayrı eklenir.</li><li><b>Elektrik Depo</b> ve <b>Operatör QR</b> simgeleri birbirine karışmadan açılır.</li></ol></div></div>`,`<button class="btn ghost" data-close>Kapat</button><button class="btn ghost" data-action="copy-qr-url">${ic('copy','ic-sm')} QR Linkini Kopyala</button><a class="btn primary" id="qrAppOpenFoot" href="${esc(url)}"${openTarget}>${ic('qr','ic-sm')} Operatör QR’ı Aç</a>`);
  const mechInp=$('#qrMechUrlInput');
  if(mechInp){
   mechInp.addEventListener('input',()=>{
    const v=mechInp.value.trim();
-   try{localStorage.setItem('depo.mechDirectUrl',v);}catch{}
+   try{localStorage.setItem('elkdepo.mechDirectUrl',v);}catch{}
    const nextUrl=qrAppUrl(v);
    if($('#qrAppUrlInput'))$('#qrAppUrlInput').value=nextUrl;
    if($('#qrAppOpenHero'))$('#qrAppOpenHero').href=nextUrl;
@@ -7012,14 +7014,14 @@ function ppeUsageSummaryText(card){
  if(card?.summary?.length)return card.summary.map(s=>`${s.name} (${num(s.qty)} ${s.unit||'AD'})`).join(' · ');
  return (card?.items||[]).join(' · ')||'—';
 }
-function loadPpeUsageSigs(){try{const o=JSON.parse(localStorage.getItem('depo.ppeUsageSigs')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
+function loadPpeUsageSigs(){try{const o=JSON.parse(localStorage.getItem('elkdepo.ppeUsageSigs')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
 function savePpeUsageSig(rec){
  if(!rec||!rec.operator||!rec.signature)return;
  const sp=splitSigPair(rec.signature);
  const key=`${norm(rec.operator)}||${rec.rangeKey||currentPpeRangeKey()}`;
  const map=loadPpeUsageSigs();
  map[key]={formNo:rec.formNo||'',operator:rec.operator,issuer:rec.issuer||state.user?.name||'',rangeKey:rec.rangeKey||currentPpeRangeKey(),rangeLabel:rec.rangeLabel||currentPpeRangeLabel(),signature:sp.opSig,issuerSignature:rec.issuerSignature||sp.issuerSig||'',signedAt:rec.signedAt||new Date().toISOString()};
- try{localStorage.setItem('depo.ppeUsageSigs',JSON.stringify(map));}catch{}
+ try{localStorage.setItem('elkdepo.ppeUsageSigs',JSON.stringify(map));}catch{}
 }
 function currentPpeRangeKey(){return state.ppe?._key||`${state.ppeRange||'30d'}|${state.ppeStart||''}|${state.ppeEnd||''}`;}
 function currentPpeRangeLabel(){return state.ppe?.rangeLabel||PPE_RANGE_LABELS[state.ppeRange]||'Son 30 Gün';}
@@ -9157,26 +9159,26 @@ async function submitOrderEmail(){
  }
 }
 function loadQuoteHistory(){
- try{const a=JSON.parse(localStorage.getItem('depo.quoteHistory')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+ try{const a=JSON.parse(localStorage.getItem('elkdepo.quoteHistory')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
 }
 function saveQuoteHistory(list){
- try{localStorage.setItem('depo.quoteHistory',JSON.stringify((Array.isArray(list)?list:[]).slice(0,60)));}catch{}
+ try{localStorage.setItem('elkdepo.quoteHistory',JSON.stringify((Array.isArray(list)?list:[]).slice(0,60)));}catch{}
 }
 function loadQuoteEmailDefaults(){
  try{
-  const raw=localStorage.getItem('depo.quoteEmailDefaults');
+  const raw=localStorage.getItem('elkdepo.quoteEmailDefaults');
   if(raw===null){const od=loadOrderEmailDefaults();return{to:'',cc:od.cc||''};}
   return Object.assign({to:'',cc:''},JSON.parse(raw||'{}'));
  }catch{return{to:'',cc:''};}
 }
 function saveQuoteEmailDefaults(obj){
- try{localStorage.setItem('depo.quoteEmailDefaults',JSON.stringify({to:String(obj?.to||'').trim(),cc:String(obj?.cc||'').trim()}));}catch{}
+ try{localStorage.setItem('elkdepo.quoteEmailDefaults',JSON.stringify({to:String(obj?.to||'').trim(),cc:String(obj?.cc||'').trim()}));}catch{}
 }
 function loadSavedSupplierContacts(){
- try{const a=JSON.parse(localStorage.getItem('depo.quoteSupplierContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+ try{const a=JSON.parse(localStorage.getItem('elkdepo.quoteSupplierContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
 }
 function saveSavedSupplierContacts(list){
- try{localStorage.setItem('depo.quoteSupplierContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,120)));}catch{}
+ try{localStorage.setItem('elkdepo.quoteSupplierContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,120)));}catch{}
 }
 function getAllSupplierContacts(){
  const map=new Map();
@@ -9203,10 +9205,10 @@ function getAllSupplierContacts(){
  });
 }
 function loadSavedInternalContacts(){
- try{const a=JSON.parse(localStorage.getItem('depo.quoteInternalContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+ try{const a=JSON.parse(localStorage.getItem('elkdepo.quoteInternalContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
 }
 function saveSavedInternalContacts(list){
- try{localStorage.setItem('depo.quoteInternalContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,80)));}catch{}
+ try{localStorage.setItem('elkdepo.quoteInternalContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,80)));}catch{}
 }
 function getAllInternalContacts(){
  const map=new Map();
@@ -10079,13 +10081,13 @@ function renderQuotes(){
 let activePpeEmailCtx=null;
 function loadPpeEmailDefaults(){
  try{
-  const raw=localStorage.getItem('depo.ppeEmailDefaults');
+  const raw=localStorage.getItem('elkdepo.ppeEmailDefaults');
   if(raw===null)return loadOrderEmailDefaults();
   return Object.assign({to:'',cc:''},JSON.parse(raw||'{}'));
  }catch{return loadOrderEmailDefaults();}
 }
 function savePpeEmailDefaults(obj){
- try{localStorage.setItem('depo.ppeEmailDefaults',JSON.stringify({to:String(obj?.to||'').trim(),cc:String(obj?.cc||'').trim()}));}catch{}
+ try{localStorage.setItem('elkdepo.ppeEmailDefaults',JSON.stringify({to:String(obj?.to||'').trim(),cc:String(obj?.cc||'').trim()}));}catch{}
 }
 function openPpeFormEmailModal(formNo){
  const f=(state.data?.ppeForms||[]).find(x=>x.formNo===formNo);
@@ -10564,7 +10566,7 @@ function renderOpCabinet(){
   return`<article class="opcab-card ${op.belowCount?'low':''}" data-opcab-open="${esc(op.operator)}" tabindex="0" role="button"><div class="opcab-card-top"><div class="opcab-op"><span class="avatar">${esc((op.operator||'O')[0])}</span><div><b>${esc(op.operator)}</b><div class="opcab-role-row">${roleTag}${scopeTag}</div></div></div><span class="badge ${op.belowCount?'danger':'success'}">${op.belowCount?`Min Altında (${op.belowCount})`:'Dolap Tam'}</span></div>${totalsHtml}<div class="opcab-card-foot"><button type="button" class="opcab-hide-btn" data-opcab-hide="${esc(op.operator)}" title="Dolabı olmayan bu personeli gizle">Gizle</button><em>Dolabı Aç →</em></div></article>`;
  }).join('')}</div>`:'<div class="empty">Kriterlere uyan personel dolabı bulunamadı. Üstteki <b>Dolap Ekle / Gizle</b> butonundan dolap ekleyebilirsiniz.</div>'}</section>`;
 }
-const OP_KKD_ZONES_KEY='depo.opcab.zones.v1';
+const OP_KKD_ZONES_KEY='elkdepo.opcab.zones.v1';
 const OP_KKD_ZONES=[
  {id:'head',side:'left',title:'BAŞ',sub:'Baret / Şapka',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 15h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2z"/><path d="M12 7v8"/></svg>'},
  {id:'ear',side:'left',title:'KULAK',sub:'Kulak Koruyucu / Kulaklık',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>'},
@@ -11479,7 +11481,7 @@ function qrMatrix(text){const CH='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'
 function qrSvg(text,q=2){const m=qrMatrix(text),n=m.length;let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])p+=`M${x+q},${y+q}h1v1h-1z`;return`<svg viewBox="0 0 ${n+q*2} ${n+q*2}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="QR ${esc(text)}"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#0f172a"/></svg>`;}
 
 async function refreshData(){await bootstrap();renderNav();await showPage(state.page,false);}
-const PANEL_SESS_KEY='depo.panel.session';
+const PANEL_SESS_KEY='elkdepo.panel.session';
 function savePanelSession(){
  try{
   if(!state.user||!state.session||state.user.role==='OP')return;
@@ -11506,7 +11508,7 @@ function loginSettingsModal(){
  const modeTxt=state.mode==='demo'?'Demo Modu':state.mode==='direct'?'Doğrudan GAS':'/api/gas';
  modal('Kurulum ve Ayarlar',`
   <div class="setup-sec">
-   <div class="setup-sec-head"><b>Uygulama Kurulumu (Ayrı Ayrı Kurulur)</b><small>Elektrik Depo (mavi) ve Operatör QR (turuncu) bağımsız çalışır</small></div>
+   <div class="setup-sec-head"><b>Uygulama Kurulumu (Ayrı Ayrı Kurulur)</b><small>Elektrik Depo (sarı) ve Operatör QR (sarı-siyah) bağımsız çalışır</small></div>
    <div class="setup-actions">
     ${isPwaStandalone()?'':`<button class="btn primary" type="button" data-action="install-depot-pwa" data-depot-install-btn>${ic('phone','ic-sm')} Depo Uygulamasını Kur</button>`}
     <button class="btn ghost" type="button" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR’ı Aç</button>
@@ -11920,7 +11922,7 @@ async function login(e){
   if(a==='opcab-zone-transfer-submit')return submitOpCabZoneTransfer(actEl?.dataset.zone||'');
   if(a==='opcab-fill-all'){
    if(state.opCabinetView!=='table'){
-    state.opCabinetView='table';try{localStorage.setItem('depo.opcab.view','table');}catch{}
+    state.opCabinetView='table';try{localStorage.setItem('elkdepo.opcab.view','table');}catch{}
     renderOpCabinet();
    }
    let filled=0;
@@ -11932,9 +11934,9 @@ async function login(e){
    return filled?toast(`${filled} eksik kalem minimuma göre dolduruldu.`):toast('Tamamlanacak eksik kalem veya ana depo stoğu bulunamadı.');
   }
   if(a==='maintenance-pick')return showPage('maintenance');if(a==='stock-print-modal')return stockPrintModal();if(a==='stock-print-run')return printStockList();if(a==='print-ppe'||a==='print-movements'||a==='print-costs')return window.print();if(a==='export-costs-csv')return exportCostsCsv();if(a==='print-cabinet')return printLabels([{code:'ISG-DOLAP',name:'İSG DOLABI',shelf:'Tek Sabit QR'}],'İSG DOLABI QR ETİKETİ',{forceQr:true});if(a==='mech-label-reset'){state.labelFilter.mechQuery='';state.labelFilter.mechMachine='';state.labelFilter.mechShelf='';state.labelFilter.mechCategory='';state.labelFilter.mechStatus='TUMU';if($('#mechLabelSearch'))$('#mechLabelSearch').value='';if($('#mechLabelMachine'))$('#mechLabelMachine').value='';if($('#mechLabelShelf'))$('#mechLabelShelf').value='';if($('#mechLabelCategory'))$('#mechLabelCategory').value='';if($('#mechLabelStatus'))$('#mechLabelStatus').value='TUMU';return updateMechLabelListOnly();}if(a==='isg-label-reset'){state.labelFilter.isgQuery='';state.labelFilter.isgShelf='';state.labelFilter.isgStatus='TUMU';if($('#isgLabelSearch'))$('#isgLabelSearch').value='';if($('#isgLabelShelf'))$('#isgLabelShelf').value='';if($('#isgLabelStatus'))$('#isgLabelStatus').value='TUMU';return updateIsgLabelListOnly();}if(a==='labels-toggle-all'){const vis=filteredMechLabels();const sel=new Set(state.mechLabelSelected||[]);const allVisChecked=vis.length>0&&vis.every(x=>sel.has(x.id));vis.forEach(x=>{if(allVisChecked)sel.delete(x.id);else sel.add(x.id);});state.mechLabelSelected=[...sel];updateMechLabelListOnly();updateLabelPreview();return;}if(a==='print-selected'){const sel=new Set(state.mechLabelSelected||[]);const items=state.data.stock.filter(x=>x.depot!=='ISG'&&sel.has(x.id));return items.length?printLabels(items):toast('En az bir etiket seçin.','error');}if(a==='isg-labels-toggle-all'){const vis=filteredIsgLabels();const sel=new Set(state.isgLabelSelected||[]);const allVisChecked=vis.length>0&&vis.every(x=>sel.has(x.id));vis.forEach(x=>{if(allVisChecked)sel.delete(x.id);else sel.add(x.id);});state.isgLabelSelected=[...sel];updateIsgLabelListOnly();updateLabelPreview();return;}if(a==='print-isg-nobarcode'){const sel=new Set(state.isgLabelSelected||[]);const items=state.data.stock.filter(x=>x.depot==='ISG'&&sel.has(x.id));return items.length?printLabels(items,'KKD DEPO RAF ETİKETLERİ',{forceQr:false}):toast('En az bir KKD seçin veya Tümünü Seç butonuna basın.','error');}if(a==='print-isg-qr'){const sel=new Set(state.isgLabelSelected||[]);const items=state.data.stock.filter(x=>x.depot==='ISG'&&sel.has(x.id));return items.length?printLabels(items,'KKD QR ETİKETLERİ',{forceQr:true}):toast('En az bir KKD seçin.','error');}if(a==='label-one'){const item=state.data.stock.find(x=>x.id===e.target.closest('[data-id]').dataset.id);return printLabels([item],item?.depot==='ISG'?'KKD QR ETİKETİ':'ELEKTRİK DEPO QR ETİKETLERİ',{forceQr:true});}if(a==='label-one-nobarcode'){const item=state.data.stock.find(x=>x.id===e.target.closest('[data-id]').dataset.id);return printLabels([item],'KKD DEPO RAF ETİKETİ',{forceQr:false});}
-  if(a==='copy-gas'){navigator.clipboard.writeText($('#gasCode').textContent).then(()=>toast('Kod.gs panoya kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='login-settings-modal')return loginSettingsModal();if(a==='install-depot-pwa')return installDepotPwa();if(a==='pwa-install-modal')return installAppModal();if(a==='pwa-install-now'||a==='go-qr-terminal'){e.preventDefault();location.assign(qrAppUrl());return;}if(a==='copy-qr-url'){navigator.clipboard.writeText(qrAppUrl()).then(()=>toast('Operatör QR kurulum linki kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='share-qr-url'){const u=qrAppUrl();if(navigator.share){navigator.share({title:'Operatör QR Okuyucu',text:'Operatör QR uygulamasını telefonunuza kurmak için bu bağlantıyı açıp "Kur" butonuna basın:',url:u}).catch(()=>{});}else{navigator.clipboard.writeText(u).then(()=>toast('Link panoya kopyalandı; WhatsApp veya SMS ile operatöre gönderebilirsiniz.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));}return;}if(a==='download-html'){const url=URL.createObjectURL(new Blob([ORIGINAL_HTML],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Elektrik_Depo_V8.7_Tek_HTML.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}if(a==='open-qr-terminal'){e.preventDefault();const u=qrAppUrl();if(window.innerWidth<=900||window.matchMedia?.('(pointer:coarse)').matches||'ontouchstart' in window){location.assign(u);return;}modal('Operatör QR Okuyucu',`<div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0F172A;max-width:430px;margin:0 auto"><iframe src="${esc(u)}" allow="camera" title="Operatör QR Okuyucu" style="width:100%;height:min(76vh,700px);border:0;display:block"></iframe></div>`,`<button class="btn ghost" data-action="pwa-install-modal">${ic('phone','ic-sm')} Operatör Telefonuna Kur</button><button class="btn ghost" data-action="download-qr-terminal">${ic('download','ic-sm')} HTML İndir</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Yeni Sekmede Aç</a><button class="btn primary" data-close>Kapat</button>`);return;}if(a==='download-qr-terminal'){beginSave('QR Terminali indiriliyor...');try{let res=await fetch('./qr/index.html');if(!res.ok)res=await fetch('./public/qr/index.html');if(!res.ok)throw Error('QR Terminal dosyası okunamadı.');const html=(await res.text()).replace(/<script[^>]*src="\/@vite\/client"[^>]*><\/script>\s*/gi,''),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='Operator_QR_Okuyucu.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);endSave(true,'Operatör QR indirildi ✓');toast('Operatör QR Okuyucu (Operator_QR_Okuyucu.html) indirildi.');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(a==='save-connection'){state.mode=$('[name=mode]:checked').value;state.directUrl=$('#directUrl').value.trim();localStorage.setItem('depo.mode',state.mode);localStorage.setItem('depo.directUrl',state.directUrl);toast('Bağlantı ayarı kaydedildi; yeniden giriş yapın.');return;}if(a==='test-connection'){const old=state.directUrl,oldMode=state.mode;state.mode=$('[name=mode]:checked')?.value||state.mode;state.directUrl=$('#directUrl').value.trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı yanıt verdi'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.directUrl=old;state.mode=oldMode;}return;}if(a==='login-save-conn'){const mode=$('#loginMode')?.value||'demo',url=($('#loginDirectUrl')?.value||'').trim();if(mode==='direct'&&!url)return toast('Doğrudan mod için Apps Script /exec adresi girin.','error');state.mode=mode;state.directUrl=url;localStorage.setItem('depo.mode',state.mode);localStorage.setItem('depo.directUrl',state.directUrl);closeModal();renderLogin();toast('Bağlantı ayarı kaydedildi ('+(mode==='demo'?'Demo':mode==='direct'?'Doğrudan GAS':'/api/gas')+').');return;}if(a==='login-test-conn'){const oldMode=state.mode,oldUrl=state.directUrl;state.mode=$('#loginMode')?.value||state.mode;state.directUrl=($('#loginDirectUrl')?.value||'').trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı başarılı'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.mode=oldMode;state.directUrl=oldUrl;}return;}
+  if(a==='copy-gas'){navigator.clipboard.writeText($('#gasCode').textContent).then(()=>toast('Kod.gs panoya kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='login-settings-modal')return loginSettingsModal();if(a==='install-depot-pwa')return installDepotPwa();if(a==='pwa-install-modal')return installAppModal();if(a==='pwa-install-now'||a==='go-qr-terminal'){e.preventDefault();location.assign(qrAppUrl());return;}if(a==='copy-qr-url'){navigator.clipboard.writeText(qrAppUrl()).then(()=>toast('Operatör QR kurulum linki kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='share-qr-url'){const u=qrAppUrl();if(navigator.share){navigator.share({title:'Operatör QR Okuyucu',text:'Operatör QR uygulamasını telefonunuza kurmak için bu bağlantıyı açıp "Kur" butonuna basın:',url:u}).catch(()=>{});}else{navigator.clipboard.writeText(u).then(()=>toast('Link panoya kopyalandı; WhatsApp veya SMS ile operatöre gönderebilirsiniz.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));}return;}if(a==='download-html'){const url=URL.createObjectURL(new Blob([ORIGINAL_HTML],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Elektrik_Depo_V8.7_Tek_HTML.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}if(a==='open-qr-terminal'){e.preventDefault();const u=qrAppUrl();if(window.innerWidth<=900||window.matchMedia?.('(pointer:coarse)').matches||'ontouchstart' in window){location.assign(u);return;}modal('Operatör QR Okuyucu',`<div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0F172A;max-width:430px;margin:0 auto"><iframe src="${esc(u)}" allow="camera" title="Operatör QR Okuyucu" style="width:100%;height:min(76vh,700px);border:0;display:block"></iframe></div>`,`<button class="btn ghost" data-action="pwa-install-modal">${ic('phone','ic-sm')} Operatör Telefonuna Kur</button><button class="btn ghost" data-action="download-qr-terminal">${ic('download','ic-sm')} HTML İndir</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Yeni Sekmede Aç</a><button class="btn primary" data-close>Kapat</button>`);return;}if(a==='download-qr-terminal'){beginSave('QR Terminali indiriliyor...');try{let res=await fetch('./qr/index.html');if(!res.ok)res=await fetch('./public/qr/index.html');if(!res.ok)throw Error('QR Terminal dosyası okunamadı.');const html=(await res.text()).replace(/<script[^>]*src="\/@vite\/client"[^>]*><\/script>\s*/gi,''),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='Operator_QR_Okuyucu.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);endSave(true,'Operatör QR indirildi ✓');toast('Operatör QR Okuyucu (Operator_QR_Okuyucu.html) indirildi.');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(a==='save-connection'){state.mode=$('[name=mode]:checked').value;state.directUrl=$('#directUrl').value.trim();localStorage.setItem('elkdepo.mode',state.mode);localStorage.setItem('elkdepo.directUrl',state.directUrl);toast('Bağlantı ayarı kaydedildi; yeniden giriş yapın.');return;}if(a==='test-connection'){const old=state.directUrl,oldMode=state.mode;state.mode=$('[name=mode]:checked')?.value||state.mode;state.directUrl=$('#directUrl').value.trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı yanıt verdi'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.directUrl=old;state.mode=oldMode;}return;}if(a==='login-save-conn'){const mode=$('#loginMode')?.value||'demo',url=($('#loginDirectUrl')?.value||'').trim();if(mode==='direct'&&!url)return toast('Doğrudan mod için Apps Script /exec adresi girin.','error');state.mode=mode;state.directUrl=url;localStorage.setItem('elkdepo.mode',state.mode);localStorage.setItem('elkdepo.directUrl',state.directUrl);closeModal();renderLogin();toast('Bağlantı ayarı kaydedildi ('+(mode==='demo'?'Demo':mode==='direct'?'Doğrudan GAS':'/api/gas')+').');return;}if(a==='login-test-conn'){const oldMode=state.mode,oldUrl=state.directUrl;state.mode=$('#loginMode')?.value||state.mode;state.directUrl=($('#loginDirectUrl')?.value||'').trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı başarılı'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.mode=oldMode;state.directUrl=oldUrl;}return;}
  }
-  const opcabViewBtn=e.target.closest('[data-opcab-view]');if(opcabViewBtn){const v=opcabViewBtn.dataset.opcabView==='table'?'table':'diagram';state.opCabinetView=v;try{localStorage.setItem('depo.opcab.view',v);}catch{}return renderOpCabinet();}
+  const opcabViewBtn=e.target.closest('[data-opcab-view]');if(opcabViewBtn){const v=opcabViewBtn.dataset.opcabView==='table'?'table':'diagram';state.opCabinetView=v;try{localStorage.setItem('elkdepo.opcab.view',v);}catch{}return renderOpCabinet();}
   const kkdZoneFill=e.target.closest('[data-kkd-zone-fill]');if(kkdZoneFill){const inp=$(`[data-kkd-zone-tr="${CSS.escape(kkdZoneFill.dataset.kkdZoneFill)}"]`);if(inp&&!inp.disabled)inp.value=kkdZoneFill.dataset.fillQty;return;}
   const kkdZoneEl=e.target.closest('[data-kkd-zone]');if(kkdZoneEl&&!e.target.closest('button,select,input,[data-opcab-count]')){return openOpCabZoneModal(kkdZoneEl.dataset.kkdZone);}
   const opcabHide=e.target.closest('[data-opcab-hide]');if(opcabHide){e.stopPropagation();return setOpCabinetPersonVisibility(opcabHide.dataset.opcabHide,false);}
@@ -12156,7 +12158,7 @@ window.addEventListener('resize',()=>{if($('#kkdMapStage'))drawOpKkdArrows();});
   else if(dy<0)canPull=false;
  },{passive:false});
 })();
-const THEME_KEY='depo.theme';
+const THEME_KEY='elkdepo.theme';
 function getTheme(){try{return localStorage.getItem(THEME_KEY)==='night'?'night':'light';}catch{return 'light';}}
 function isNightTheme(){return getTheme()==='night';}
 function applyTheme(mode,announce=false){
@@ -12181,7 +12183,7 @@ function applyTheme(mode,announce=false){
 }
 function toggleTheme(){applyTheme(isNightTheme()?'light':'night',true);}
 applyTheme(getTheme(),false);
-const WIN_TOUCH_KEY='depo_win_touch';
+const WIN_TOUCH_KEY='elkdepo_win_touch';
 let wtActiveEl=null, wtLayout='abc', wtCaps=false;
 function isWinTouch(){try{return localStorage.getItem(WIN_TOUCH_KEY)==='1';}catch{return false;}}
 function isEditableTouchField(el){

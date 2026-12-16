@@ -1,29 +1,29 @@
 {
-  "id": "./",
+  "id": "./?app=elektrik-depo",
   "name": "Elektrik Depo",
-  "short_name": "Elektrik Depo",
+  "short_name": "ElektrikDepo",
   "description": "Elektrik deposu için rol bazlı stok, bakım, onay ve sipariş yönetim sistemi.",
   "lang": "tr",
-  "start_url": "./",
+  "start_url": "./?source=pwa-elektrik",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#FACC15",
   "background_color": "#FEF9C3",
   "icons": [
     {
-      "src": "./pwa-192x192.png",
+      "src": "./pwa-192x192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./pwa-512x512.png",
+      "src": "./pwa-512x512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./pwa-maskable-512x512.png",
+      "src": "./pwa-maskable-512x512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

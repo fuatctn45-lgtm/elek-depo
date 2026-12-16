@@ -12,17 +12,17 @@
 <meta name="application-name" content="Operatör QR">
 <title>Operatör QR & Sipariş</title>
 <meta name="description" content="Operatörler için Android ve iOS uyumlu hızlı QR malzeme çıkışı ve satın alma sipariş uygulaması.">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./qr-icon-192.png">
-<link rel="icon" type="image/svg+xml" href="./qr-icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="./qr-apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./qr-icon-192.png?v=2">
+<link rel="icon" type="image/svg+xml" href="./qr-icon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./qr-apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s)"></script>
-<script>(function(){try{if(localStorage.getItem('depo.theme')==='night'){document.documentElement.dataset.theme='night';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#090805');}}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('elkdepo.theme')==='night'){document.documentElement.dataset.theme='night';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#090805');}}catch(e){}})();</script>
 <style>
 :root{
   --bg:#F8F7F2;
@@ -1347,8 +1347,8 @@ function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
 const num = v => new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(Number(v)||0);
 const uid = p => p + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
 const nowStr = () => new Date().toLocaleString('tr-TR');
-const THEME_KEY = 'depo.theme';
-const PREFS_KEY = 'depo.qr.prefs';
+const THEME_KEY = 'elkdepo.theme';
+const PREFS_KEY = 'elkdepo.qr.prefs';
 function getTheme() { try { return localStorage.getItem(THEME_KEY) === 'night' ? 'night' : 'light'; } catch { return 'light'; } }
 function isNightTheme() { return getTheme() === 'night'; }
 function syncThemeUi() {
@@ -1372,11 +1372,11 @@ function applyTheme(mode, announce = false) {
   syncThemeUi();
   if (announce) toast(night ? 'Gece Modu etkinleştirildi' : 'Ana Tasarım etkinleştirildi');
 }
-const HIST_KEY = 'depo.qr.history';
-const STOCK_CACHE_KEY = 'depo.qr.stockCache';
-const MECH_URL_KEY = 'depo.mechDirectUrl';
-const DEPOT_TARGET_KEY = 'depo.qr.depotTarget';
-const LOCAL_ORDERS_KEY = 'depo.localOrders';
+const HIST_KEY = 'elkdepo.qr.history';
+const STOCK_CACHE_KEY = 'elkdepo.qr.stockCache';
+const MECH_URL_KEY = 'elkdepo.mechDirectUrl';
+const DEPOT_TARGET_KEY = 'elkdepo.qr.depotTarget';
+const LOCAL_ORDERS_KEY = 'elkdepo.localOrders';
 const PAYMENT_TERMS = ['Peşin / Cash','Vadeli / Deferred','Havale / EFT','Kredi Kartı','Çek','Açık Hesap'];
 const PAYMENT_MATURITIES = ['','Peşin','15 Gün','30 Gün','45 Gün','60 Gün','90 Gün','120 Gün'];
 const TRANSPORT_TYPES = ['','Tedarikçi / Supplier','Alıcı / Buyer','Kargo','Ambar','Elden Teslim'];
@@ -1414,24 +1414,24 @@ function loadOrderDefaults() {
       docCode: 'IZM_350600_LJT_001', department: '', costCenter: '',
       deliveryPlace: '', paymentTerm: 'Peşin / Cash', paymentMaturity: '', transport: '',
       managerName: 'FUAT ÇETİN', approval1Name: 'İbrahim Özdemir', approval2Name: 'Yüksel Kurun', approval3Name: 'İbrahim Özdemir'
-    }, JSON.parse(localStorage.getItem('depo.orderDefaults') || '{}'));
+    }, JSON.parse(localStorage.getItem('elkdepo.orderDefaults') || '{}'));
   } catch {
     return {docCode:'IZM_350600_LJT_001',department:'',costCenter:'',deliveryPlace:'',paymentTerm:'Peşin / Cash',paymentMaturity:'',transport:'',managerName:'FUAT ÇETİN',approval1Name:'İbrahim Özdemir',approval2Name:'Yüksel Kurun',approval3Name:'İbrahim Özdemir'};
   }
 }
 function saveOrderDefaults(d) {
-  try { localStorage.setItem('depo.orderDefaults', JSON.stringify(d)); } catch {}
+  try { localStorage.setItem('elkdepo.orderDefaults', JSON.stringify(d)); } catch {}
 }
 const PRESET_ORDER_EMAILS = ['akgbkm@outlook.com', 'fuat.cetin@akg-turkey.com', 'aykut.oz@akg-turkey.com'];
 function loadOrderEmailDefaults() {
   try {
-    const raw = localStorage.getItem('depo.orderEmailDefaults');
+    const raw = localStorage.getItem('elkdepo.orderEmailDefaults');
     if (raw === null) return {to: PRESET_ORDER_EMAILS.join(', '), cc: ''};
     return Object.assign({to: '', cc: ''}, JSON.parse(raw || '{}'));
   } catch { return {to: PRESET_ORDER_EMAILS.join(', '), cc: ''}; }
 }
 function saveOrderEmailDefaults(d) {
-  try { localStorage.setItem('depo.orderEmailDefaults', JSON.stringify({to: d.to || '', cc: d.cc || ''})); } catch {}
+  try { localStorage.setItem('elkdepo.orderEmailDefaults', JSON.stringify({to: d.to || '', cc: d.cc || ''})); } catch {}
 }
 function loadLocalOrders() {
   try { const a = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]'); return Array.isArray(a) ? a : []; }
@@ -1784,17 +1784,17 @@ let autoConfiguredNow = false;
     const modeParam = String(qs.get('mode') || '').trim().toLowerCase();
     let changed = false;
     if (elkGas && /^https:\/\/script\.google\.com\//i.test(elkGas)) {
-      localStorage.setItem('depo.mode', 'direct');
-      localStorage.setItem('depo.directUrl', elkGas);
+      localStorage.setItem('elkdepo.mode', 'direct');
+      localStorage.setItem('elkdepo.directUrl', elkGas);
       changed = true;
     }
     if (mekGas && /^https:\/\/script\.google\.com\//i.test(mekGas)) {
-      localStorage.setItem('depo.mode', 'direct');
+      localStorage.setItem('elkdepo.mode', 'direct');
       localStorage.setItem(MECH_URL_KEY, mekGas);
       changed = true;
     }
     if (!elkGas && !mekGas && (modeParam === 'proxy' || modeParam === 'demo')) {
-      localStorage.setItem('depo.mode', modeParam);
+      localStorage.setItem('elkdepo.mode', modeParam);
       changed = true;
     }
     if (['AUTO', 'ELEKTRIK', 'MEKANIK'].includes(depotParam)) {
@@ -1818,8 +1818,8 @@ const inIframe = () => { try { return window.self !== window.top; } catch { retu
 
 const _savedDepotTarget = lsGet(DEPOT_TARGET_KEY, 'AUTO');
 const state = {
-  mode: lsGet('depo.mode', 'demo') || 'demo',
-  directUrl: lsGet('depo.directUrl', ''),
+  mode: lsGet('elkdepo.mode', 'demo') || 'demo',
+  directUrl: lsGet('elkdepo.directUrl', ''),
   mechDirectUrl: lsGet(MECH_URL_KEY, ''),
   depotTarget: ['AUTO', 'ELEKTRIK', 'MEKANIK'].includes(_savedDepotTarget) ? _savedDepotTarget : 'AUTO',
   activeDepot: 'ELEKTRIK',
@@ -1859,7 +1859,7 @@ const state = {
   prefs: loadPrefs(),
   history: loadHistory(),
   isInstalled: isStandalone(),
-  installDismissed: ssGet('depo.qr.installDismissed', '') === '1',
+  installDismissed: ssGet('elkdepo.qr.installDismissed', '') === '1',
   online: typeof navigator !== 'undefined' ? navigator.onLine : true
 };
 
@@ -1902,7 +1902,9 @@ if (/\/qr$/i.test(location.pathname)) {
   location.replace(location.pathname + '/index.html' + location.search + location.hash);
 }
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+  const parentScope = new URL('../', location.href).href;
   navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => {
+    if (!r.scope || !r.scope.startsWith(parentScope)) return;
     const s = r.active?.scriptURL || r.waiting?.scriptURL || r.installing?.scriptURL || '';
     if (/\/qr-sw\.js/i.test(s)) r.unregister();
   })).catch(() => {});
@@ -5140,7 +5142,7 @@ document.addEventListener('click', async e => {
   if (act === 'close-qr-modal') { closeQrModal(); return; }
   if (act === 'dismiss-install') {
     state.installDismissed = true;
-    try { sessionStorage.setItem('depo.qr.installDismissed', '1'); } catch {}
+    try { sessionStorage.setItem('elkdepo.qr.installDismissed', '1'); } catch {}
     render();
     return;
   }
@@ -5291,8 +5293,8 @@ document.addEventListener('click', async e => {
     state.mechDirectUrl = mechUrl;
     authBootstrapUnsupportedMap.ELEKTRIK = false;
     authBootstrapUnsupportedMap.MEKANIK = false;
-    lsSet('depo.mode', mode);
-    lsSet('depo.directUrl', url);
+    lsSet('elkdepo.mode', mode);
+    lsSet('elkdepo.directUrl', url);
     lsSet(MECH_URL_KEY, mechUrl);
     if (mode !== 'demo') {
       const availNow = configuredDepots();
@@ -5460,7 +5462,7 @@ window.addEventListener('pageshow', () => {
   if (state.tab === 'scan' && state.step === 'scan' && !state.camActive && !state.camError && !state.camStoppedByUser) startCamera(true);
 });
 
-const QR_ACTIVE_SESS_KEY = 'depo.qr.activeSession';
+const QR_ACTIVE_SESS_KEY = 'elkdepo.qr.activeSession';
 function saveActiveQrSession() {
   try {
     if (!state.user || !state.session || ['scan', 'pin', 'closed', 'receipt', 'chooseDepot'].includes(state.step)) {

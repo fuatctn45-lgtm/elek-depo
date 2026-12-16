@@ -16,6 +16,7 @@ export default defineConfig(() => {
         includeAssets: ['akg-logo.svg', 'icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'manifest.json'],
         manifest: false,
         workbox: {
+          cacheId: 'elektrik-depo-v1',
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,json}'],
           globIgnores: ['**/qr/**', 'qr/**', '**/aistudio/**', 'assets/aistudio/**', 'qr-terminal.html', 'qr-sw.js', 'qr-manifest.json'],
           navigateFallback: null,
@@ -25,7 +26,8 @@ export default defineConfig(() => {
               urlPattern: ({request, url}) => request.mode === 'navigate' && !/\/qr(\/|$)|qr-terminal\.html/i.test(url.pathname),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'app-pages-network-first',
+                cacheName: 'elkdepo-pages-v1',
+                matchOptions: {ignoreSearch: true},
                 networkTimeoutSeconds: 4,
                 expiration: {maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7},
                 cacheableResponse: {statuses: [0, 200]},
@@ -35,7 +37,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'google-fonts-cache',
+                cacheName: 'elkdepo-gfonts-v1',
                 expiration: {maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365},
                 cacheableResponse: {statuses: [0, 200]},
               },
@@ -44,7 +46,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'gstatic-fonts-cache',
+                cacheName: 'elkdepo-gstatic-v1',
                 expiration: {maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365},
                 cacheableResponse: {statuses: [0, 200]},
               },
@@ -53,7 +55,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com)\/.*jsqr.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'jsqr-cdn-cache',
+                cacheName: 'elkdepo-jsqr-v1',
                 expiration: {maxEntries: 5, maxAgeSeconds: 60 * 60 * 24 * 90},
                 cacheableResponse: {statuses: [0, 200]},
               },
@@ -99,7 +101,7 @@ export default defineConfig(() => {
           const distIndex = path.resolve(distDir, 'index.html');
           if (fs.existsSync(distIndex)) {
             const html = fs.readFileSync(distIndex, 'utf8');
-            const fixed = html.replace(/href="\.\/assets\/manifest-[^"]+\.json"/g, 'href="./manifest.json"');
+            const fixed = html.replace(/href="\.\/assets\/manifest-[^"]+\.json(?:\?[^"]*)?"/g, 'href="./manifest.json?v=2"');
             if (fixed !== html) {
               fs.writeFileSync(distIndex, fixed, 'utf8');
             }

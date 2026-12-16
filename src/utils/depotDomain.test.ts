@@ -133,9 +133,17 @@ test('Manifests, metadata.json, and README reflect Elektrik Depo only without İ
   const rootManifest = JSON.parse(readFile('manifest.json'));
   const pubManifest = JSON.parse(readFile('public/manifest.json'));
   assert.equal(rootManifest.name, 'Elektrik Depo');
-  assert.equal(rootManifest.short_name, 'Elektrik Depo');
+  assert.equal(rootManifest.short_name, 'ElektrikDepo');
+  assert.ok(rootManifest.short_name.length <= 12, 'short_name must be <= 12 chars for Android home screen');
+  assert.equal(rootManifest.id, './?app=elektrik-depo');
+  assert.equal(rootManifest.start_url, './?source=pwa-elektrik');
   assert.doesNotMatch(rootManifest.description, /İSG|ISG/i);
   assert.deepEqual(rootManifest, pubManifest);
+
+  const qrManifest = JSON.parse(readFile('public/qr/manifest.json'));
+  assert.equal(qrManifest.id, './index.html?app=elkdepo-qr');
+  assert.equal(qrManifest.start_url, './index.html?source=pwa-qr');
+  assert.ok(qrManifest.short_name.length <= 12);
 
   const meta = JSON.parse(readFile('metadata.json'));
   assert.equal(meta.name, 'Eletrik depo- 2027 · V8.7');
@@ -146,6 +154,28 @@ test('Manifests, metadata.json, and README reflect Elektrik Depo only without İ
   assert.match(readme, /# Elektrik Depo 2027/);
   assert.match(readme, /ELK_ADMIN/);
   assert.doesNotMatch(readme, /ISG_ADMIN|ISG-DOLAP|3333|Mekanik|MEK_ADMIN|MEK-0001/);
+});
+
+test('Elektrik Depo isolates storage keys and Service Worker caches from Mekanik Depo on shared origin', () => {
+  for (const rel of ['index.html', 'public/qr/index.html']) {
+    const html = readFile(rel);
+    assert.doesNotMatch(
+      html,
+      /['"`]depo(?:\.[a-zA-Z0-9._-]+|_win_touch)/,
+      `${rel} must not use legacy Mekanik Depo storage keys (depo.*)`
+    );
+    assert.match(html, /['"`]elkdepo\.directUrl['"`]/, `${rel} must use isolated elkdepo.directUrl key`);
+    assert.match(html, /['"`]elkdepo\.mode['"`]/, `${rel} must use isolated elkdepo.mode key`);
+  }
+
+  const viteCfg = readFile('vite.config.ts');
+  assert.match(viteCfg, /cacheId:\s*['"]elektrik-depo-v1['"]/);
+  assert.match(viteCfg, /cacheName:\s*['"]elkdepo-pages-v1['"]/);
+  assert.doesNotMatch(viteCfg, /cacheName:\s*['"]app-pages-network-first['"]/);
+
+  const qrSw = readFile('public/qr/sw.js');
+  assert.match(qrSw, /CACHE_PREFIX\s*=\s*['"]elkdepo-qr-cache-['"]/);
+  assert.doesNotMatch(qrSw, /operator-qr-cache-/);
 });
 
 test('Dual-depot QR router resolves Elektrik, Mekanik, ISG-DOLAP, forced mode, and code collisions', () => {
