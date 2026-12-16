@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="depoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0082E6"/>
+      <stop offset="100%" stop-color="#0B3B75"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#depoBg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="8"/>
+  <!-- Warehouse roof -->
+  <path d="M96 226L256 112L416 226" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Warehouse walls -->
+  <path d="M132 214V382C132 394 142 404 154 404H358C370 404 380 394 380 382V214" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Storage shelves / boxes inside -->
+  <rect x="176" y="242" width="160" height="44" rx="10" fill="#FFFFFF"/>
+  <rect x="176" y="308" width="72" height="60" rx="10" fill="#BAE6FD"/>
+  <rect x="264" y="308" width="72" height="60" rx="10" fill="#FFFFFF"/>
+</svg>

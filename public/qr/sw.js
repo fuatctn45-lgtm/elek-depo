@@ -1,0 +1,83 @@
+const CACHE_PREFIX = 'operator-qr-cache-';
+const CACHE_NAME = 'operator-qr-cache-v3';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './qr-icon.svg',
+  './qr-icon-192.png',
+  './qr-icon-512.png',
+  './qr-icon-maskable-512.png',
+  './qr-apple-touch-icon.png'
+];
+
+self.addEventListener('install', event => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(CORE_ASSETS.map(url => cache.add(url)))
+    )
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map(k => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Never intercept Google Apps Script or API calls
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com') || url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Cache-first for fonts and jsQR CDN library so QR decoding works offline
+  if (
+    url.hostname.includes('cdn.jsdelivr.net') ||
+    url.hostname.includes('unpkg.com') ||
+    url.hostname.includes('fonts.googleapis.com') ||
+    url.hostname.includes('fonts.gstatic.com')
+  ) {
+    event.respondWith(
+      caches.match(req).then(cached => {
+        if (cached) return cached;
+        return fetch(req).then(res => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(req, copy));
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
+  // Only handle same-origin requests strictly inside the /qr/ scope
+  const scopeUrl = new URL('./', self.registration.scope);
+  if (url.origin === self.location.origin && url.pathname.startsWith(scopeUrl.pathname)) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        }
+        return res;
+      }).catch(() =>
+        caches.match(req).then(cached => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+      )
+    );
+  }
+});

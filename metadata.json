@@ -1,0 +1,10 @@
+{
+  "name": "Eletrik depo- 2027 · V8.7",
+  "description": "Elektrik deposu için rol bazlı QR stok yönetimi",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
