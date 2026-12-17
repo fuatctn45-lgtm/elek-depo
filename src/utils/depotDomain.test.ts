@@ -227,3 +227,40 @@ test('Dual-depot QR router resolves Elektrik, Mekanik, ISG-DOLAP, forced mode, a
   assert.equal(rMiss.status, 'not_found');
 });
 
+test('iOS QR scan helpers produce zoomed crops, stretch low-contrast frames, and deprioritize ultra-wide lens', async () => {
+  const { computeScanPassRect, enhanceContrastRgba, listRearCameras } = await import('./qrScanEnhance.ts');
+
+  // 1080p iPhone stream with 2x digital zoom should crop tightly around center and enable contrast on phase 1
+  const p0 = computeScanPassRect(1920, 1080, 0, 2);
+  const p1 = computeScanPassRect(1920, 1080, 1, 2);
+  const p3Unzoomed = computeScanPassRect(1920, 1080, 3, 1);
+  assert.ok(p0.sw < 500 && p0.sx > 700, '2x zoom pass should crop center of 1080p stream');
+  assert.equal(p0.enhanceContrast, false);
+  assert.equal(p1.enhanceContrast, true);
+  assert.equal(p3Unzoomed.sx, 0);
+  assert.equal(p3Unzoomed.sw, 1920);
+
+  // Low-contrast dim shelf QR frame (luma 90..135) should stretch cleanly toward dark/bright extremes
+  const buf = new Uint8ClampedArray(64 * 4);
+  for (let i = 0; i < 64; i++) {
+    const v = i < 32 ? 90 : 135;
+    buf[i * 4] = v;
+    buf[i * 4 + 1] = v;
+    buf[i * 4 + 2] = v;
+    buf[i * 4 + 3] = 255;
+  }
+  enhanceContrastRgba(buf);
+  assert.ok(buf[0] <= 20, `Dark QR modules should stretch near black, got ${buf[0]}`);
+  assert.ok(buf[63 * 4] >= 235, `Light QR background should stretch near white, got ${buf[63 * 4]}`);
+
+  // iPhone Pro camera ranking should prefer Back Triple / Back Camera over Ultra Wide and filter out Front
+  const ranked = listRearCameras([
+    { deviceId: 'front-1', kind: 'videoinput', label: 'Front TrueDepth Camera' },
+    { deviceId: 'uw-1', kind: 'videoinput', label: 'Back Ultra Wide Camera' },
+    { deviceId: 'main-1', kind: 'videoinput', label: 'Back Camera' },
+    { deviceId: 'triple-1', kind: 'videoinput', label: 'Back Triple Camera' },
+  ]);
+  assert.deepEqual(ranked.map(d => d.deviceId), ['triple-1', 'main-1', 'uw-1']);
+});
+
+

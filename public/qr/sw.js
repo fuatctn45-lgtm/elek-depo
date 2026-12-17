@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'elkdepo-qr-cache-';
-const CACHE_NAME = 'elkdepo-qr-cache-v5';
+const CACHE_NAME = 'elkdepo-qr-cache-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

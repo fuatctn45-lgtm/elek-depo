@@ -11415,34 +11415,70 @@ async function submitOpCabinetTransfer(){
 function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=hasGasAtLeast(state.data?.apiVersion,LATEST_GAS_VERSION);$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr/</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?`<span class="badge success">Güncel (${LATEST_GAS_VERSION})</span>`:'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
 
 let cameraStream=null,cameraTimer=null,cameraCanvas=null,cameraCtx=null;
+function enhanceQrContrastRgba(data){
+ const len=data.length;if(len<4)return data;
+ const hist=new Uint32Array(256);let sampleCount=0;
+ for(let i=0;i<len;i+=16){hist[(data[i]*77+data[i+1]*150+data[i+2]*29)>>8]++;sampleCount++;}
+ if(!sampleCount)return data;
+ const lowT=Math.max(1,Math.floor(sampleCount*0.03)),highT=Math.max(1,Math.floor(sampleCount*0.97));
+ let acc=0,minL=0,maxL=255;
+ for(let v=0;v<256;v++){acc+=hist[v];if(acc>=lowT){minL=v;break;}}
+ acc=0;
+ for(let v=0;v<256;v++){acc+=hist[v];if(acc>=highT){maxL=v;break;}}
+ const range=maxL-minL;if(range<12)return data;
+ const inv=255/range;
+ for(let i=0;i<len;i+=4){
+  const lum=(data[i]*77+data[i+1]*150+data[i+2]*29)>>8;
+  let out=Math.round((lum-minL)*inv);
+  if(out<0)out=0;else if(out>255)out=255;
+  out=out<110?Math.max(0,Math.round(out*0.85)):out>145?Math.min(255,Math.round(255-(255-out)*0.85)):out;
+  data[i]=out;data[i+1]=out;data[i+2]=out;
+ }
+ return data;
+}
 async function decodeScannerPhoto(file){
  if(!file)return;
  try{
   const img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});
-  const maxDim=1400,scale=Math.min(1,maxDim/Math.max(img.naturalWidth||1,img.naturalHeight||1));
-  const w=Math.max(1,Math.round((img.naturalWidth||1)*scale)),h=Math.max(1,Math.round((img.naturalHeight||1)*scale));
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+  const iw=img.naturalWidth||1,ih=img.naturalHeight||1,minS=Math.min(iw,ih);
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+  const c62=Math.max(1,Math.round(minS*0.62)),c38=Math.max(1,Math.round(minS*0.38));
+  const passes=[
+   [0,0,iw,ih,1600,false],
+   [Math.round((iw-c62)/2),Math.round((ih-c62)/2),c62,c62,1000,false],
+   [Math.round((iw-c38)/2),Math.round((ih-c38)/2),c38,c38,900,false],
+   [Math.round((iw-c62)/2),Math.round((ih-c62)/2),c62,c62,1000,true],
+   [0,0,iw,ih,1400,true]
+  ];
   let val='';
-  if('BarcodeDetector' in window){try{const det=new BarcodeDetector({formats:['qr_code']});const codes=await det.detect(c);if(codes[0]?.rawValue)val=codes[0].rawValue;}catch{}}
-  if(!val&&typeof window.jsQR==='function'){const idata=ctx.getImageData(0,0,w,h);const qr=window.jsQR(idata.data,w,h,{inversionAttempts:'attemptBoth'});if(qr?.data)val=qr.data;}
+  for(const [sx,sy,sw,sh,maxOut,contrast] of passes){
+   const sc=Math.min(1,maxOut/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*sc)),h=Math.max(1,Math.round(sh*sc));
+   c.width=w;c.height=h;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+   if(!contrast&&'BarcodeDetector' in window){try{const det=new BarcodeDetector({formats:['qr_code']});const codes=await det.detect(c);if(codes[0]?.rawValue)val=codes[0].rawValue;}catch{}}
+   if(!val&&typeof window.jsQR==='function'){const idata=ctx.getImageData(0,0,w,h);if(contrast)enhanceQrContrastRgba(idata.data);const qr=window.jsQR(idata.data,w,h,{inversionAttempts:'attemptBoth'});if(qr?.data)val=qr.data;}
+   if(val)break;
+  }
   if(val)return handleQr(val);
-  toast('Fotoğrafta okunabilir QR kod bulunamadı.','error');
+  toast('Fotoğrafta okunabilir QR kod bulunamadı. Etiketi ortalayıp net çekin.','error');
  }catch{toast('Fotoğraf okunamadı.','error');}
 }
 async function openScanner(){
- modal('QR Kodunu Okut',`<div class="camera"><video id="cameraVideo" playsinline webkit-playsinline autoplay muted></video><div class="camera-frame"></div></div><p class="camera-help">Kamera izni verin ve kodu çerçeveye hizalayın. iOS/Android’de kamera açılmazsa fotoğraf çekin veya kodu elle girin.</p><div class="camera-tools"><label class="btn ghost" for="idxQrPhotoInput">${ic('scan','ic-sm')} Fotoğraftan QR Oku</label><input id="idxQrPhotoInput" type="file" accept="image/*" capture="environment" hidden></div>${field('Manuel kod','<input id="scanManual" placeholder="KON-25A veya ELK-0001">')}`,`<button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" data-action="scan-manual-go">Devam Et</button>`);
+ modal('QR Kodunu Okut',`<div class="camera"><video id="cameraVideo" playsinline webkit-playsinline autoplay muted></video><div class="camera-frame"></div></div><p class="camera-help">${isIosDevice()?'iPhone’da etiketi 20–30 cm uzaktan ortalayın; parlamada veya netlemezse "Fotoğraftan QR Oku" kullanın.':'Kamera izni verin ve kodu çerçeveye hizalayın. Kamera açılmazsa fotoğraf çekin veya kodu elle girin.'}</p><div class="camera-tools"><label class="btn ghost" for="idxQrPhotoInput">${ic('scan','ic-sm')} Fotoğraftan QR Oku</label><input id="idxQrPhotoInput" type="file" accept="image/*" capture="environment" hidden></div>${field('Manuel kod','<input id="scanManual" placeholder="KON-25A veya ELK-0001">')}`,`<button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" data-action="scan-manual-go">Devam Et</button>`);
  const pInp=$('#idxQrPhotoInput');
  if(pInp)pInp.addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f)decodeScannerPhoto(f);});
  if(!navigator.mediaDevices?.getUserMedia){toast('Tarayıcı canlı kamerayı desteklemiyor; Fotoğraftan QR Oku veya manuel kod kullanın.','error');return;}
  try{
-  const trials=[{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
+  const trials=[{video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false},{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
   let stream=null;
   for(const t of trials){try{stream=await navigator.mediaDevices.getUserMedia(t);break;}catch{}}
   if(!stream)throw new Error('Kamera başlatılamadı');
   cameraStream=stream;
   const track=stream.getVideoTracks()[0];
-  try{const caps=track?.getCapabilities?.();if(caps?.focusMode?.includes?.('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch{}
+  try{
+   const caps=track?.getCapabilities?.();
+   if(caps?.focusMode?.includes?.('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]});
+   if(isIosDevice()&&caps?.zoom&&caps.zoom.max>=1.8){const z=Math.min(caps.zoom.max,Math.max(caps.zoom.min||1,1.8));await track.applyConstraints({advanced:[{zoom:z}]});}
+  }catch{}
   const v=$('#cameraVideo');if(!v){stopCamera();return;}
   v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.muted=true;v.autoplay=true;
   v.srcObject=cameraStream;
@@ -11450,27 +11486,40 @@ async function openScanner(){
   await v.play();
   const hasNative='BarcodeDetector' in window;
   const det=hasNative?new BarcodeDetector({formats:['qr_code']}):null;
-  let busy=false;
+  let busy=false,frame=0;
   cameraTimer=setInterval(async()=>{
    if(busy||!v||v.readyState<2)return;
-   busy=true;
+   busy=true;frame++;
    try{
+    let found='';
     if(det){
      const codes=await det.detect(v);
-     if(codes[0]?.rawValue){busy=false;return handleQr(codes[0].rawValue);}
-    }else if(typeof window.jsQR==='function'&&v.videoWidth>0&&v.videoHeight>0){
-     if(!cameraCanvas){cameraCanvas=document.createElement('canvas');cameraCtx=cameraCanvas.getContext('2d',{willReadFrequently:true});}
-     const scale=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));
-     const cw=Math.round(v.videoWidth*scale),ch=Math.round(v.videoHeight*scale);
-     if(cameraCanvas.width!==cw||cameraCanvas.height!==ch){cameraCanvas.width=cw;cameraCanvas.height=ch;}
-     cameraCtx.drawImage(v,0,0,cw,ch);
-     const img=cameraCtx.getImageData(0,0,cw,ch);
-     const qr=window.jsQR(img.data,cw,ch,{inversionAttempts:'dontInvert'});
-     if(qr?.data){busy=false;return handleQr(qr.data);}
+     if(codes[0]?.rawValue)found=codes[0].rawValue;
     }
+    if(!found&&typeof window.jsQR==='function'&&v.videoWidth>0&&v.videoHeight>0){
+     if(!cameraCanvas){cameraCanvas=document.createElement('canvas');cameraCtx=cameraCanvas.getContext('2d',{willReadFrequently:true});}
+     const vw=v.videoWidth,vh=v.videoHeight,minS=Math.min(vw,vh),ph=frame%4;
+     let sx=0,sy=0,sw=vw,sh=vh,cw=vw,ch=vh,useContrast=(ph===1);
+     if(ph<3){
+      const ratio=ph<2?0.48:0.74;
+      const side=Math.max(1,Math.round(minS*ratio));
+      sx=Math.round((vw-side)/2);sy=Math.round((vh-side)/2);sw=side;sh=side;
+      cw=Math.min(ph<2?560:680,side);ch=cw;
+     }else{
+      const sc=Math.min(1,760/Math.max(vw,vh));
+      cw=Math.max(1,Math.round(vw*sc));ch=Math.max(1,Math.round(vh*sc));
+     }
+     if(cameraCanvas.width!==cw||cameraCanvas.height!==ch){cameraCanvas.width=cw;cameraCanvas.height=ch;}
+     cameraCtx.drawImage(v,sx,sy,sw,sh,0,0,cw,ch);
+     const img=cameraCtx.getImageData(0,0,cw,ch);
+     if(useContrast)enhanceQrContrastRgba(img.data);
+     const qr=window.jsQR(img.data,cw,ch,{inversionAttempts:frame%6===0?'attemptBoth':'dontInvert'});
+     if(qr?.data)found=qr.data;
+    }
+    if(found){busy=false;return handleQr(found);}
    }catch{}
    busy=false;
-  },320);
+  },95);
  }catch(e){toast('Kamera açılamadı; Fotoğraftan QR Oku veya kodu elle girin.','error');}
 }
 function stopCamera(){if(cameraTimer)clearInterval(cameraTimer);cameraTimer=null;if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
